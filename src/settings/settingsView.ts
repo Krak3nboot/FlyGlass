@@ -235,7 +235,7 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
         { class: "row", "data-part": "model-presets" },
         (
           [
-            ["Google AI Studio (Gemini 2.5 Flash)", "google/gemini-2.5-flash"],
+            ["Google AI Studio (Gemini 3.5 Flash Lite)", "google/gemini-3.5-flash-lite"],
             ["Ollama (local)", "ollama/qwen2.5vl:7b"],
           ] as const
         ).map(([label, ref]) => {
@@ -249,7 +249,7 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
       const status = await api.keyStatus();
       const statusLine = el("div", {}, [keyLine(status)]);
       into.append(
-        field("Model", input, "provider/model, for example google/gemini-2.5-flash or ollama/qwen2.5vl:7b"),
+        field("Model", input, "provider/model, for example google/gemini-3.5-flash-lite or ollama/qwen2.5vl:7b"),
         presets,
         el("p", { class: "hint" }, ["Providers: google, ollama, openrouter, anthropic, openai, lmstudio, custom."]),
         submit,

@@ -105,14 +105,14 @@ def test_the_environment_picks_the_provider_and_model():
 
 
 def test_the_default_is_gemini_flash_on_google():
-    assert from_env(KEYS) == resolve("google", "gemini-2.5-flash", KEYS)
+    assert from_env(KEYS) == resolve("google", "gemini-3.5-flash-lite", KEYS)
 
 
 def test_google_accepts_google_api_key_as_fallback_and_prefers_gemini_api_key():
     only_google = {"GOOGLE_API_KEY": "k-google"}
-    assert resolve("google", "gemini-2.5-flash", only_google).api_key_env == "GOOGLE_API_KEY"
+    assert resolve("google", "gemini-3.5-flash-lite", only_google).api_key_env == "GOOGLE_API_KEY"
     both = {"GEMINI_API_KEY": "k-gemini", "GOOGLE_API_KEY": "k-google"}
-    assert resolve("google", "gemini-2.5-flash", both).api_key_env == "GEMINI_API_KEY"
+    assert resolve("google", "gemini-3.5-flash-lite", both).api_key_env == "GEMINI_API_KEY"
 
 
 @pytest.mark.parametrize(

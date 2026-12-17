@@ -1,14 +1,12 @@
 # FlyGlass — Configuración de Modelos (Google AI Studio y Ollama)
 
-FlyGlass está pensado para operar inicialmente con **Google AI Studio (`google/gemini-2.5-flash`)** por su velocidad, soporte multimodal y *tool calling* confiable, y permitirte migrar o comparar en cualquier momento contra **modelos open source locales o en red ejecutados con Ollama**.
+FlyGlass está pensado para operar inicialmente con **Google AI Studio (`google/gemini-3.5-flash-lite`)** por su velocidad, soporte multimodal y *tool calling* confiable, y permitirte migrar o comparar en cualquier momento contra **modelos open source locales o en red ejecutados con Ollama**.
 
 ---
 
 ## 1. Google AI Studio (Modelo por defecto)
 
-El modelo por defecto de FlyGlass es `google/gemini-2.5-flash`, conectado al endpoint compatible con OpenAI de Google AI Studio (`https://generativelanguage.googleapis.com/v1beta/openai/`).
-
-> **Nota:** En cuentas nuevas de Google AI Studio, si `google/gemini-2.5-flash` devuelve `HTTP 404`, usa `google/gemini-3.5-flash-lite` (verificado en vivo con `scripts/eval_models.py`).
+El modelo por defecto de FlyGlass es `google/gemini-3.5-flash-lite`, conectado al endpoint compatible con OpenAI de Google AI Studio (`https://generativelanguage.googleapis.com/v1beta/openai/`).
 
 ### Configurar la API Key
 
@@ -32,7 +30,7 @@ $env:GEMINI_API_KEY = "tu_api_key"
 cargo run --manifest-path src-tauri/Cargo.toml --quiet -- --doctor --ping
 
 # Evaluación de conectividad y tool calling en seco (sin tocar el escritorio)
-python3 scripts/eval_models.py --models google/gemini-2.5-flash
+python3 scripts/eval_models.py
 ```
 
 ---
@@ -77,13 +75,13 @@ python3 scripts/eval_models.py --list-ollama
 El script [`scripts/eval_models.py`](../scripts/eval_models.py) evalúa uno o varios modelos en modo seguro (sin hacer clics reales) midiendo latencia de `ping` y validez de llamadas a la herramienta `computer_use`:
 
 ```bash
-python3 scripts/eval_models.py --models google/gemini-2.5-flash ollama/qwen2.5vl:7b
+python3 scripts/eval_models.py --models google/gemini-3.5-flash-lite ollama/qwen2.5vl:7b
 ```
 
 Para guardar resultados estructurados en JSON:
 
 ```bash
-python3 scripts/eval_models.py --models google/gemini-2.5-flash ollama/qwen2.5vl:7b --json
+python3 scripts/eval_models.py --models google/gemini-3.5-flash-lite ollama/qwen2.5vl:7b --json
 ```
 
 > **Nota para pruebas futuras con modelos pequeños:** El motor `openJiuwen` envía árboles de accesibilidad extensos. Si un modelo en Ollama trunca instrucciones con su contexto por defecto (2048–4096 tokens), se recomienda crear un `Modelfile` con `PARAMETER num_ctx 16384` o superior, o combinarlo más adelante con el modelo local de ubicación visual (`GUI-Actor-2B`, ver [`docs/local-model.md`](local-model.md)).

@@ -73,7 +73,7 @@ impl Default for Settings {
         Self {
             model: ModelRef {
                 provider: "google".into(),
-                model: "gemini-2.5-flash".into(),
+                model: "gemini-3.5-flash-lite".into(),
             },
             appearance: Appearance::default(),
             default_view: View::default(),
@@ -138,7 +138,7 @@ mod tests {
     fn defaults_use_gemini_flash_through_google() {
         assert_eq!(
             Settings::default().model.to_string(),
-            "google/gemini-2.5-flash"
+            "google/gemini-3.5-flash-lite"
         );
     }
 

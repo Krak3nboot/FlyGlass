@@ -2,8 +2,8 @@
 """Compare Google AI Studio (Gemini) and Ollama models safely without touching the desktop.
 
 Examples:
-    python3 scripts/eval_models.py --models google/gemini-2.5-flash
-    python3 scripts/eval_models.py --models google/gemini-2.5-flash ollama/qwen2.5vl:7b
+    python3 scripts/eval_models.py --models google/gemini-3.5-flash-lite
+    python3 scripts/eval_models.py --models google/gemini-3.5-flash-lite ollama/qwen2.5vl:7b
     python3 scripts/eval_models.py --list-ollama
 """
 
@@ -95,7 +95,7 @@ def evaluate_model(model_ref: str, env: Mapping[str, str], timeout: float) -> Ev
     redactor = Redactor.from_env(env)
     if "/" not in model_ref:
         return EvalResult(model_ref=model_ref, ping_ok=False, ping_ms=None, tool_ok=False, tool_ms=None,
-                          error="Use provider/model format (e.g. google/gemini-2.5-flash or ollama/qwen2.5vl:7b).")
+                          error="Use provider/model format (e.g. google/gemini-3.5-flash-lite or ollama/qwen2.5vl:7b).")
     provider, model = model_ref.split("/", 1)
     try:
         settings = resolve(provider, model, env)
@@ -202,7 +202,7 @@ def format_markdown(results: list[EvalResult]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate Google AI Studio and Ollama models for FlyGlass.")
-    parser.add_argument("--models", nargs="+", default=["google/gemini-2.5-flash"],
+    parser.add_argument("--models", nargs="+", default=["google/gemini-3.5-flash-lite"],
                         help="One or more provider/model refs to evaluate.")
     parser.add_argument("--timeout", type=float, default=30.0, help="HTTP timeout in seconds (default: 30).")
     parser.add_argument("--json", action="store_true", help="Print results as JSON instead of Markdown.")

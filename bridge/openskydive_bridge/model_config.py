@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from typing import Mapping
 
 DEFAULT_PROVIDER = "google"
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 PROVIDER_VARIABLE = "OPENSKYDIVE_PROVIDER"
 MODEL_VARIABLE = "OPENSKYDIVE_MODEL"
 CUSTOM_BASE_VARIABLE = "OPENSKYDIVE_API_BASE"
