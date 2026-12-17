@@ -8,10 +8,10 @@ dependencies = []
 [project.optional-dependencies]
 mcp = ["mcp>=1.2,<2"]  # mcp 2 renames FastMCP, which mcp_server.py imports.
 # Pillow reads the window pictures for local checks; the bundled runtime has it through computer-use.
-dev = ["pytest>=8", "pytest-asyncio>=0.24", "pillow>=12.3,<13"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "pillow>=12.3,<14"]
 # The local model's backends (docs/local-model.md); none is installed by default.
-local-mlx = ["mlx-vlm>=0.3", "numpy", "pillow>=12.3,<13"]  # Apple silicon
-local-torch = ["torch>=2.4", "torchvision", "transformers>=5.27.1,<6", "safetensors", "numpy", "pillow>=12.3,<13"]  # CUDA, MPS or CPU
+local-mlx = ["mlx-vlm>=0.3", "numpy", "pillow>=12.3,<14"]  # Apple silicon
+local-torch = ["torch>=2.4", "torchvision", "transformers>=5.27.1,<6", "safetensors", "numpy", "pillow>=12.3,<14"]  # CUDA, MPS or CPU
 
 [project.scripts]
 openskydive-bridge = "openskydive_bridge.__main__:main"
