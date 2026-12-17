@@ -13,7 +13,15 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from openskydive_bridge.failure import reason_for
-from openskydive_bridge.model_config import ANTHROPIC_CLIENT, CUSTOM_BASE_VARIABLE, ConfigError, MissingKey, ModelSettings, from_env
+from openskydive_bridge.model_config import (
+    ANTHROPIC_CLIENT,
+    CUSTOM_BASE_VARIABLE,
+    PROVIDER_VARIABLE,
+    ConfigError,
+    MissingKey,
+    ModelSettings,
+    from_env,
+)
 from openskydive_bridge.redact import Redactor, scrub_tree
 
 Importer = Callable[[str], ModuleType]
@@ -73,13 +81,27 @@ def _request(settings: ModelSettings, env: Mapping[str, str]) -> Request:
     return Request(f"{base}/chat/completions", json.dumps(body).encode(), headers)
 
 
+def _is_ollama(env: Mapping[str, str]) -> bool:
+    return (env.get(PROVIDER_VARIABLE) or "").strip().lower() == "ollama"
+
+
 def _ping(settings: ModelSettings, env: Mapping[str, str], send: Sender) -> Ping:
     request = _request(settings, env)
     try:
         answer = send(request, PING_TIMEOUT)
     except OSError as error:
+        if _is_ollama(env):
+            return Ping(
+                ok=False,
+                reason=f"Couldn't reach Ollama at {settings.api_base}: {reason_for(error)} (start Ollama with `ollama serve` or set OLLAMA_HOST).",
+            )
         return Ping(ok=False, reason=f"Couldn't reach {settings.api_base}: {reason_for(error)}")
     except PingError as error:
+        if _is_ollama(env) and "HTTP 404" in str(error):
+            return Ping(
+                ok=False,
+                reason=f"Ollama model {settings.model!r} was not found at {settings.api_base}. Run: ollama pull {settings.model}",
+            )
         return Ping(ok=False, reason=reason_for(error))
     if not _is_chat_answer(answer, settings.client_provider == ANTHROPIC_CLIENT):
         unexpected = PingError(f"{settings.api_base} did not send a chat answer: {answer[:200].decode(errors='replace')}")

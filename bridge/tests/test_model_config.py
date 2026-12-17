@@ -104,8 +104,29 @@ def test_the_environment_picks_the_provider_and_model():
     assert from_env(env) == resolve("ollama", "qwen3", env)
 
 
-def test_the_default_is_a_small_model_on_openrouter():
-    assert from_env(KEYS) == resolve("openrouter", "anthropic/claude-haiku-5.5", KEYS)
+def test_the_default_is_gemini_flash_on_google():
+    assert from_env(KEYS) == resolve("google", "gemini-2.5-flash", KEYS)
+
+
+def test_google_accepts_google_api_key_as_fallback_and_prefers_gemini_api_key():
+    only_google = {"GOOGLE_API_KEY": "k-google"}
+    assert resolve("google", "gemini-2.5-flash", only_google).api_key_env == "GOOGLE_API_KEY"
+    both = {"GEMINI_API_KEY": "k-gemini", "GOOGLE_API_KEY": "k-google"}
+    assert resolve("google", "gemini-2.5-flash", both).api_key_env == "GEMINI_API_KEY"
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        ({}, "http://localhost:11434/v1"),
+        ({"OLLAMA_HOST": "192.168.1.50:11434"}, "http://192.168.1.50:11434/v1"),
+        ({"OLLAMA_HOST": "http://gpu-box:11434/"}, "http://gpu-box:11434/v1"),
+        ({"OPENSKYDIVE_OLLAMA_BASE": "https://ollama.internal/v1"}, "https://ollama.internal/v1"),
+        ({"OLLAMA_HOST": "http://a:11434", "OPENSKYDIVE_OLLAMA_BASE": "http://b:11434"}, "http://b:11434/v1"),
+    ],
+)
+def test_ollama_base_honors_custom_host_and_normalizes_v1(env, expected):
+    assert resolve("ollama", "qwen2.5vl:7b", env).api_base == expected
 
 
 def test_each_call_asks_for_a_bounded_number_of_output_tokens():

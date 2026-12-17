@@ -15,12 +15,12 @@ fn v(text: &str) -> Version {
 fn release(tag: &str, assets: &[&str]) -> Release {
     Release {
         tag_name: tag.into(),
-        html_url: format!("https://github.com/ThinkFlowLab/openSkydive/releases/tag/{tag}"),
+        html_url: format!("https://github.com/Krak3nboot/FlyGlass/releases/tag/{tag}"),
         assets: assets
             .iter()
             .map(|name| Asset {
                 name: (*name).into(),
-                browser_download_url: format!("https://github.com/ThinkFlowLab/openSkydive/releases/download/{tag}/{name}"),
+                browser_download_url: format!("https://github.com/Krak3nboot/FlyGlass/releases/download/{tag}/{name}"),
             })
             .collect(),
     }
@@ -39,9 +39,9 @@ impl Fetch for Answer {
 
 fn json(tag: &str) -> String {
     format!(
-        r#"{{"tag_name":"{tag}","html_url":"https://github.com/ThinkFlowLab/openSkydive/releases/tag/{tag}","draft":false,
+        r#"{{"tag_name":"{tag}","html_url":"https://github.com/Krak3nboot/FlyGlass/releases/tag/{tag}","draft":false,
         "assets":[{{"name":"openSkydive-Linux.deb","size":1,
-        "browser_download_url":"https://github.com/ThinkFlowLab/openSkydive/releases/download/{tag}/openSkydive-Linux.deb"}}]}}"#
+        "browser_download_url":"https://github.com/Krak3nboot/FlyGlass/releases/download/{tag}/openSkydive-Linux.deb"}}]}}"#
     )
 }
 
@@ -77,7 +77,7 @@ fn a_release_without_this_systems_installer_links_to_its_page() {
         update,
         Update {
             version: "v0.2.0".into(),
-            url: "https://github.com/ThinkFlowLab/openSkydive/releases/tag/v0.2.0".into()
+            url: "https://github.com/Krak3nboot/FlyGlass/releases/tag/v0.2.0".into()
         }
     );
 }
@@ -107,7 +107,7 @@ fn the_latest_release_is_read_from_githubs_answer() {
     let update = check(&Answer(Ok((200, json("v0.3.1")))), v("0.1.0"), Os::Linux).unwrap();
     assert_eq!(
         update.map(|u| u.url),
-        Some("https://github.com/ThinkFlowLab/openSkydive/releases/download/v0.3.1/openSkydive-Linux.deb".into())
+        Some("https://github.com/Krak3nboot/FlyGlass/releases/download/v0.3.1/openSkydive-Linux.deb".into())
     );
 }
 

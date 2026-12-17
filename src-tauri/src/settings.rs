@@ -72,8 +72,8 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             model: ModelRef {
-                provider: "openrouter".into(),
-                model: "anthropic/claude-haiku-5.5".into(),
+                provider: "google".into(),
+                model: "gemini-2.5-flash".into(),
             },
             appearance: Appearance::default(),
             default_view: View::default(),
@@ -135,10 +135,10 @@ mod tests {
     }
 
     #[test]
-    fn defaults_use_haiku_through_openrouter() {
+    fn defaults_use_gemini_flash_through_google() {
         assert_eq!(
             Settings::default().model.to_string(),
-            "openrouter/anthropic/claude-haiku-5.5"
+            "google/gemini-2.5-flash"
         );
     }
 

@@ -6,7 +6,7 @@ use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 
-pub const LATEST_RELEASE: &str = "https://api.github.com/repos/ThinkFlowLab/openSkydive/releases/latest";
+pub const LATEST_RELEASE: &str = "https://api.github.com/repos/Krak3nboot/FlyGlass/releases/latest";
 /// How often a check is due, and how often the watcher wakes to see whether one is.
 #[derive(Debug, Clone, Copy)]
 pub struct Timing {
@@ -19,7 +19,7 @@ pub const DAILY: Timing = Timing {
     every: Duration::from_secs(86_400),
     tick: Duration::from_secs(3_600),
 };
-const LINK_PREFIX: &str = "https://github.com/ThinkFlowLab/openSkydive/";
+const LINK_PREFIX: &str = "https://github.com/Krak3nboot/FlyGlass/";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Version {

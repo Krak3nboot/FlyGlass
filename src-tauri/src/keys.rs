@@ -35,14 +35,25 @@ pub enum KeySource {
     Keychain,
 }
 
-/// The key and where it was found: the environment first, then the keychain.
+/// Fallback environment variable names accepted for a provider's primary key variable.
+pub fn key_aliases(variable: &str) -> &'static [&'static str] {
+    match variable {
+        "GEMINI_API_KEY" => &["GOOGLE_API_KEY"],
+        _ => &[],
+    }
+}
+
+/// The key and where it was found: the environment first (primary then aliases), then the keychain.
 pub fn locate_key(
     variable: &str,
     shell: &dyn Fn(&str) -> Option<String>,
     vault: &dyn KeyVault,
 ) -> Option<(String, KeySource)> {
-    let from_shell = shell(variable).map(|key| (key, KeySource::Environment));
-    from_shell
+    let env_lookup = std::iter::once(variable)
+        .chain(key_aliases(variable).iter().copied())
+        .find_map(|name| shell(name).filter(|k| !k.is_empty()))
+        .map(|key| (key, KeySource::Environment));
+    env_lookup
         .or_else(|| vault.get(variable).map(|key| (key, KeySource::Keychain)))
         .filter(|(key, _)| !key.is_empty())
 }
@@ -164,5 +175,24 @@ mod tests {
     #[test]
     fn an_empty_key_is_refused() {
         assert!(store_key(&MemoryVault::default(), "OPENROUTER_API_KEY", "  ").is_err());
+    }
+
+    #[test]
+    fn google_api_key_is_accepted_as_a_fallback_for_gemini_api_key() {
+        let vault = MemoryVault::default();
+        let only_google = |name: &str| (name == "GOOGLE_API_KEY").then(|| "from-google".to_string());
+        assert_eq!(
+            locate_key("GEMINI_API_KEY", &only_google, &vault),
+            Some(("from-google".into(), KeySource::Environment))
+        );
+        let both = |name: &str| match name {
+            "GEMINI_API_KEY" => Some("from-gemini".to_string()),
+            "GOOGLE_API_KEY" => Some("from-google".to_string()),
+            _ => None,
+        };
+        assert_eq!(
+            find_key("GEMINI_API_KEY", &both, &vault),
+            Some("from-gemini".into())
+        );
     }
 }

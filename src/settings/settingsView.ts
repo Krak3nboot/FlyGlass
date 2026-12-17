@@ -230,11 +230,28 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
         if (!parsed.ok) into.append(alert(parsed.error));
         else void save({ ...settings, model: parsed.value }, into);
       });
+      const presets = el(
+        "div",
+        { class: "row", "data-part": "model-presets" },
+        (
+          [
+            ["Google AI Studio (Gemini 2.5 Flash)", "google/gemini-2.5-flash"],
+            ["Ollama (local)", "ollama/qwen2.5vl:7b"],
+          ] as const
+        ).map(([label, ref]) => {
+          const btn = el("button", { type: "button", class: "btn link" }, [label]);
+          btn.addEventListener("click", () => {
+            input.value = ref;
+          });
+          return btn;
+        }),
+      );
       const status = await api.keyStatus();
       const statusLine = el("div", {}, [keyLine(status)]);
       into.append(
-        field("Model", input, "provider/model, for example openrouter/anthropic/claude-haiku-5.5 or ollama/qwen3-vl"),
-        el("p", { class: "hint" }, ["Providers: openrouter, anthropic, openai, google, ollama, lmstudio, custom."]),
+        field("Model", input, "provider/model, for example google/gemini-2.5-flash or ollama/qwen2.5vl:7b"),
+        presets,
+        el("p", { class: "hint" }, ["Providers: google, ollama, openrouter, anthropic, openai, lmstudio, custom."]),
         submit,
         statusLine,
       );

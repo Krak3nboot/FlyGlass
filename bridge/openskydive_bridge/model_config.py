@@ -7,12 +7,15 @@ import re
 from dataclasses import dataclass, replace
 from typing import Mapping
 
-DEFAULT_PROVIDER = "openrouter"
-DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
+DEFAULT_PROVIDER = "google"
+DEFAULT_MODEL = "gemini-2.5-flash"
 PROVIDER_VARIABLE = "OPENSKYDIVE_PROVIDER"
 MODEL_VARIABLE = "OPENSKYDIVE_MODEL"
 CUSTOM_BASE_VARIABLE = "OPENSKYDIVE_API_BASE"
 CUSTOM_KEY_VARIABLE = "OPENSKYDIVE_API_KEY"
+OLLAMA_BASE_VARIABLE = "OPENSKYDIVE_OLLAMA_BASE"
+OLLAMA_HOST_VARIABLE = "OLLAMA_HOST"
+DEFAULT_OLLAMA_BASE = "http://localhost:11434/v1"
 MAX_TOKENS_VARIABLE = "OPENSKYDIVE_MAX_TOKENS"
 # Each call's output limit. Unset, OpenRouter reserves the model's maximum against the balance,
 # so a small balance fails every call; one step of computer use needs far less.
@@ -43,12 +46,19 @@ _PROVIDERS: Mapping[str, tuple[str, str | None]] = {
     "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY"),
     "anthropic": ("https://api.anthropic.com", "ANTHROPIC_API_KEY"),
     "google": ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY"),
-    "ollama": ("http://localhost:11434/v1", None),
+    "ollama": (DEFAULT_OLLAMA_BASE, None),
     "lmstudio": ("http://localhost:1234/v1", None),
+}
+_KEY_ALIASES: Mapping[str, tuple[str, ...]] = {
+    "GEMINI_API_KEY": ("GOOGLE_API_KEY",),
 }
 CUSTOM = "custom"
 # Every variable that may hold a model key the bridge is given.
-KEY_VARIABLES = (*(key for _, key in _PROVIDERS.values() if key is not None), CUSTOM_KEY_VARIABLE)
+KEY_VARIABLES = (
+    *(key for _, key in _PROVIDERS.values() if key is not None),
+    *(alias for aliases in _KEY_ALIASES.values() for alias in aliases),
+    CUSTOM_KEY_VARIABLE,
+)
 
 
 class ConfigError(ValueError):
@@ -64,6 +74,8 @@ class MissingKey(ConfigError):
 
 
 class UnknownProvider(ConfigError):
+    """The provider name is not one openSkydive knows."""
+
     def __init__(self, provider: str):
         known = ", ".join([*_PROVIDERS, CUSTOM])
         super().__init__(f"Unknown provider {provider!r}. Choose one of: {known}.")
@@ -88,6 +100,26 @@ def _is_set(env: Mapping[str, str], variable: str) -> bool:
     return bool((env.get(variable) or "").strip())
 
 
+def ollama_base(env: Mapping[str, str]) -> str:
+    """The OpenAI-compatible base URL for Ollama, honoring OPENSKYDIVE_OLLAMA_BASE or OLLAMA_HOST."""
+    raw = (env.get(OLLAMA_BASE_VARIABLE) or env.get(OLLAMA_HOST_VARIABLE) or "").strip()
+    if not raw:
+        return DEFAULT_OLLAMA_BASE
+    if not raw.startswith(("http://", "https://")):
+        raw = f"http://{raw}"
+    base = raw.rstrip("/")
+    return base if base.endswith("/v1") else f"{base}/v1"
+
+
+def _resolve_key_env(primary: str | None, env: Mapping[str, str], provider: str) -> str | None:
+    if primary is None:
+        return None
+    for candidate in (primary, *_KEY_ALIASES.get(primary, ())):
+        if _is_set(env, candidate):
+            return candidate
+    raise MissingKey(primary, provider)
+
+
 def _custom(model: str, env: Mapping[str, str]) -> ModelSettings:
     if not _is_set(env, CUSTOM_BASE_VARIABLE):
         raise MissingKey(CUSTOM_BASE_VARIABLE, CUSTOM)
@@ -102,11 +134,12 @@ def resolve(provider: str, model: str, env: Mapping[str, str]) -> ModelSettings:
     if name not in _PROVIDERS:
         raise UnknownProvider(provider)
     api_base, key_env = _PROVIDERS[name]
-    if key_env is not None and not _is_set(env, key_env):
-        raise MissingKey(key_env, name)
+    if name == "ollama":
+        api_base = ollama_base(env)
+    resolved_key = _resolve_key_env(key_env, env, name)
     if name == "anthropic":
-        return ModelSettings(api_base=api_base, api_key_env=key_env, model=model, client_provider=ANTHROPIC_CLIENT)
-    return ModelSettings(api_base=api_base, api_key_env=key_env, model=model)
+        return ModelSettings(api_base=api_base, api_key_env=resolved_key, model=model, client_provider=ANTHROPIC_CLIENT)
+    return ModelSettings(api_base=api_base, api_key_env=resolved_key, model=model)
 
 
 def from_env(env: Mapping[str, str]) -> ModelSettings:
